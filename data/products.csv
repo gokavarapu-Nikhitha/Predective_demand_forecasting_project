@@ -1,0 +1,11 @@
+Product_ID,Product_Name,Category,Base_Unit_Price
+P001,Wireless Mouse,Electronics,799
+P002,Bluetooth Headphones,Electronics,1999
+P003,USB-C Cable,Electronics,399
+P004,Notebook,Stationery,120
+P005,Ballpoint Pens Pack,Stationery,90
+P006,Office Backpack,Accessories,1499
+P007,Water Bottle,Home & Lifestyle,499
+P008,Desk Lamp,Home & Lifestyle,1099
+P009,Cotton T-Shirt,Fashion,699
+P010,Running Shoes,Fashion,2499

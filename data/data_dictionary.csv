@@ -1,0 +1,7 @@
+Sheet_or_File,Description
+Customers,One row per synthetic customer; exactly 200 unique customers.
+Transactions,"1,600 purchase transactions generated for the 200 customers over 2024-2025."
+Daily_Demand,Daily aggregated demand and sales; suitable for overall daily demand forecasting.
+Monthly_Demand,Monthly aggregated demand and sales; useful for trend and seasonality analysis.
+Product_Daily_Demand,"Daily demand per product, including zero-demand dates; useful for product-level forecasting."
+Products,Product catalogue with synthetic base prices in INR.
