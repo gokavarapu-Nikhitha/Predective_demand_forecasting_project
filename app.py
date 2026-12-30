@@ -729,15 +729,21 @@ elif page == "Champion Model":
 # 12. PREDICTION CENTER
 # =====================================================
 
+
+# =====================================================
+# 12. PREDICTION CENTER
+# =====================================================
+
 elif page == "Prediction Center":
 
     st.subheader("Prediction Performance Center")
 
     st.write(
-        "Compare historical actual demand with "
-        "the model's predictions on the test dataset."
+        "Evaluate model predictions against actual demand "
+        "using interactive performance metrics."
     )
 
+    # Date filter
     min_date = predictions["Date"].min().date()
     max_date = predictions["Date"].max().date()
 
@@ -765,21 +771,36 @@ elif page == "Prediction Center":
         st.warning("No prediction records in this date range.")
         st.stop()
 
+    # Sort dates
+    result = result.sort_values("Date").copy()
+
+    # Calculate prediction errors
     result["Absolute_Error"] = (
         result["Actual_Demand"] -
         result["Predicted_Demand"]
     ).abs()
 
+    result["Prediction_Error"] = (
+        result["Actual_Demand"] -
+        result["Predicted_Demand"]
+    )
+
     mae = result["Absolute_Error"].mean()
 
     rmse = (
-        (
-            result["Actual_Demand"] -
-            result["Predicted_Demand"]
-        ) ** 2
+        result["Prediction_Error"] ** 2
     ).mean() ** 0.5
 
-    c1, c2, c3 = st.columns(3)
+    total_predicted = result["Predicted_Demand"].sum()
+    average_predicted = result["Predicted_Demand"].mean()
+
+    # =================================================
+    # FORECAST PERFORMANCE KPI CARDS
+    # =================================================
+
+    st.markdown("### 📊 Forecast Performance KPIs")
+
+    c1, c2, c3, c4, c5 = st.columns(5)
 
     c1.metric(
         "Prediction Records",
@@ -787,24 +808,43 @@ elif page == "Prediction Center":
     )
 
     c2.metric(
-        "MAE",
-        f"{mae:.3f}"
+        "Total Predicted Demand",
+        f"{total_predicted:,.0f}"
     )
 
     c3.metric(
-        "RMSE",
+        "Average Predicted Demand",
+        f"{average_predicted:.2f}"
+    )
+
+    c4.metric(
+        "Mean Absolute Error",
+        f"{mae:.3f}"
+    )
+
+    c5.metric(
+        "Root Mean Squared Error",
         f"{rmse:.3f}"
+    )
+
+    st.caption(
+        "Metrics are calculated from the selected prediction records."
     )
 
     st.divider()
 
-    st.markdown("### Actual vs Predicted Demand")
+    # =================================================
+    # ACTUAL VS PREDICTED DEMAND
+    # =================================================
+
+    st.markdown("### 📈 Actual vs Predicted Demand")
 
     fig = px.line(
         result,
         x="Date",
         y=["Actual_Demand", "Predicted_Demand"],
         template="plotly_dark",
+        markers=True,
         color_discrete_sequence=[
             "#38BDF8",
             "#F59E0B"
@@ -819,31 +859,80 @@ elif page == "Prediction Center":
     fig.update_layout(
         paper_bgcolor="#0B1220",
         plot_bgcolor="#111C30",
-        height=450,
-        hovermode="x unified"
+        height=480,
+        hovermode="x unified",
+        legend_title="Demand Comparison",
+        xaxis_title="Date",
+        yaxis_title="Demand Quantity"
     )
 
     st.plotly_chart(fig, width="stretch")
 
-    st.markdown("### Prediction Error Analysis")
-
-    fig2 = px.bar(
-        result,
-        x="Date",
-        y="Absolute_Error",
-        template="plotly_dark",
-        color_discrete_sequence=["#F59E0B"]
+    st.info(
+        "Blue represents actual demand. Orange represents "
+        "model-predicted demand. Smaller differences indicate "
+        "closer predictions."
     )
 
-    fig2.update_layout(
-        paper_bgcolor="#0B1220",
-        plot_bgcolor="#111C30",
-        height=350
-    )
+    st.divider()
 
-    st.plotly_chart(fig2, width="stretch")
+    # =================================================
+    # PREDICTION ERROR ANALYSIS
+    # =================================================
 
-    st.markdown("### Prediction Results")
+    st.markdown("### 🎯 Prediction Error Analysis")
+
+    left, right = st.columns(2)
+
+    with left:
+
+        fig2 = px.bar(
+            result,
+            x="Date",
+            y="Absolute_Error",
+            title="Absolute Prediction Error",
+            template="plotly_dark",
+            color="Absolute_Error",
+            color_continuous_scale="Teal"
+        )
+
+        fig2.update_layout(
+            paper_bgcolor="#0B1220",
+            plot_bgcolor="#111C30",
+            height=380,
+            coloraxis_showscale=False
+        )
+
+        st.plotly_chart(fig2, width="stretch")
+
+    with right:
+
+        fig3 = px.histogram(
+            result,
+            x="Prediction_Error",
+            nbins=25,
+            title="Prediction Error Distribution",
+            template="plotly_dark",
+            color_discrete_sequence=["#A78BFA"]
+        )
+
+        fig3.update_layout(
+            paper_bgcolor="#0B1220",
+            plot_bgcolor="#111C30",
+            height=380,
+            xaxis_title="Actual Demand - Predicted Demand",
+            yaxis_title="Number of Records"
+        )
+
+        st.plotly_chart(fig3, width="stretch")
+
+    st.divider()
+
+    # =================================================
+    # PREDICTION RESULTS TABLE
+    # =================================================
+
+    st.markdown("### 📋 Prediction Results")
 
     st.dataframe(
         result,
